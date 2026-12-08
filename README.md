@@ -6,8 +6,19 @@ Vous construisez, en équipe, l'API back-end d'une plateforme de billetterie d'�
 
 ## Démarrage
 
-> **À rédiger par votre équipe (ticket BIL-101).** Décrivez ici, pas à pas, comment lancer le projet sur une machine neuve. Un autre membre de l'équipe doit pouvoir suivre cette section sans aide.
+## Démarrage
 
+Prérequis : Docker Desktop (WSL2 sous Windows), Git.
+
+    git clone <url-du-depot-de-l-equipe> billetterie && cd billetterie
+    cp .env.example .env
+    docker compose up -d
+    docker compose exec app composer install
+    docker compose exec app php artisan key:generate
+    docker compose exec app php artisan migrate --seed
+
+Vérification : http://localhost:8000/up doit répondre 200.
+Tests : `docker compose exec app php artisan test`
 ## Ce que contient le dépôt
 
 | Élément          | Détail                                                                           |
