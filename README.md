@@ -5,8 +5,141 @@ Projet fil rouge du module **Back-end avancé : Laravel, API et données** (IFRA
 Vous construisez, en équipe, l'API back-end d'une plateforme de billetterie d'événements : concerts, matchs, conférences. Ce dépôt fournit le socle : Laravel, l'environnement Docker, le modèle de données et un jeu de données volumineux. **Aucun endpoint n'est encore écrit** : c'est votre travail, séance après séance.
 
 ## Démarrage
+## Démarrage
 
-> **À rédiger par votre équipe (ticket BIL-101).** Décrivez ici, pas à pas, comment lancer le projet sur une machine neuve. Un autre membre de l'équipe doit pouvoir suivre cette section sans aide.
+Prérequis : Docker Desktop (WSL2 sous Windows), Git.
+
+    git clone <url-du-depot-de-l-equipe> billetterie && cd billetterie
+    cp .env.example .env
+    docker compose up -d
+    docker compose exec app composer install
+    docker compose exec app php artisan key:generate
+    docker compose exec app php artisan migrate --seed
+
+Vérification : http://localhost:8000/up doit répondre 200.
+Tests : `docker compose exec app php artisan test`
+## Équipe et répartition des tâches
+
+| | Membre 1 | Membre 2 | Membre 3 |
+|---|---|---|---|
+| **Nom** | Kouadio Priscille | Temple | Essoubo |
+| **GitHub / GitLab** | `________` | `________` | `________` |
+| **Rôle principal** | Dépôt + liste des événements | Environnement + détail d'un événement | Erreurs + pagination + CI |
+
+### Répartition par ticket
+
+| Ticket | Description | Responsable | Relecteur de la PR |
+|---|---|---|---|
+| BIL-101 | Lancer l'environnement | **Tous** (chacun sur sa machine) | n/a |
+| BIL-101 | Rédiger le README « Démarrage » | Temple | Essoubo le suit sans aide pour valider |
+| BIL-102 | Créer le dépôt, pousser le starter, ajouter le formateur en lecteur, protéger `main` | Priscille | Temple |
+| BIL-102 | Script `composer check` (Pint `--test`, Larastan, Pest) | Temple | Priscille |
+| BIL-102 | Bonus : CI qui lance `composer check` à chaque PR (+1 point au checkpoint 1) | Essoubo | Priscille |
+| BIL-103 | `GET /api/v1/events` : liste paginée des événements publiés et à venir | Priscille | Temple |
+| BIL-104 | `GET /api/v1/events/{event}` : détail avec catégories de billets | Temple | Essoubo |
+| BIL-105 | Format d'erreur uniforme (404, 405, 422, 500) | Essoubo | Priscille |
+| BIL-106 | Mesures de pagination sur la base `full` + `docs/decisions/001-pagination.md` | Essoubo | Temple |
+
+### Charge de travail estimée
+
+| Membre | Tickets | Durée estimée |
+|---|---|---|
+| Priscille | BIL-102 (dépôt) + BIL-103 | environ 50 min |
+| Temple | BIL-101 (README) + BIL-102 (script) + BIL-104 | environ 55 min |
+| Essoubo | BIL-105 + BIL-106 + bonus CI | environ 40 min + bonus |
+
+### Tests Pest (minimum 8, cas d'erreur compris)
+
+Chaque membre écrit les tests de ses propres endpoints.
+
+| Membre | Tests à écrire | Nombre |
+|---|---|---|
+| Priscille | liste : seulement publiés et à venir (3 publiés + 1 brouillon) · structure `data` / `links` / `meta` · tri par date · `per_page` hors bornes → 422 · nombre de requêtes SQL indépendant du nombre d'événements | 4 à 5 |
+| Temple | détail : OK avec catégories (`name`, `price`, `remaining`) · brouillon → 404 · identifiant inexistant → 404 au format du contrat | 3 |
+| Essoubo | erreurs : 404 · 405 · 422 avec `errors` · 500 sans trace avec `APP_DEBUG=false` · en-tête `application/problem+json` | 4 à 5 |
+
+### Dépendances entre membres
+
+- **BIL-102 (Priscille) d'abord** : tant que le dépôt d'équipe n'existe pas, personne ne peut pousser. Les autres lancent l'environnement (BIL-101) en attendant.
+- **BIL-105 (Essoubo) avant la fin de BIL-104** : la 404 du détail doit suivre le format d'erreur du contrat. Essoubo pousse sa PR d'erreurs en priorité, Temple l'utilise ensuite.
+- **`composer check` (Temple) tôt** : il sert à tout le monde avant d'ouvrir une PR.
+
+---
+
+## Règles de travail Git
+
+- Chacun commite **depuis son propre compte** : l'historique sert à vérifier la répartition du travail.
+- **Une fonctionnalité = une branche = une pull request** relue par un autre membre.
+- `main` est protégée : on ne pousse jamais directement dessus.
+- Chaque membre fusionne **au moins une PR**.
+- Un conflit dans l'équipe est signalé au formateur dès qu'il apparaît.
+
+**Nommage des branches** : `feature/bil-103-liste-evenements`, `feature/bil-105-erreurs`, `docs/readme-demarrage`...
+
+**Messages de commit** : `feat:`, `fix:`, `test:`, `docs:`, `chore:` (ex. `feat: liste paginée des événements publiés`).
+
+**Avant d'ouvrir une PR**
+```bash
+docker compose exec app vendor/bin/pint
+docker compose exec app composer check
+```
+
+---
+
+## Livrable de la séance 1
+
+- [ ] BIL-101 à BIL-106 fusionnés dans `main`, chacun par sa pull request
+- [ ] `composer check` passe
+- [ ] Au moins 8 tests Pest sur les endpoints v1, cas d'erreur compris
+- [ ] README « Démarrage » suivi sans aide par un autre membre
+- [ ] `docs/decisions/001-pagination.md` rédigé
+- [ ] Chaque membre a fusionné au moins une PR
+
+### Suivi des tickets
+
+| Ticket | Statut | PR |
+|---|---|---|
+| BIL-101 | ☐ | |
+| BIL-102 | ☐ | |
+| BIL-103 | ☐ | |
+| BIL-104 | ☐ | |
+| BIL-105 | ☐ | |
+| BIL-106 | ☐ | |
+
+---
+
+## Conditions communes à tous les rendus
+
+Un rendu qui ne respecte pas ces conditions est **plafonné à 10/20** :
+
+- le projet démarre avec `docker compose up` et la commande d'installation du README, sans autre manipulation ;
+- la suite de tests Pest passe entièrement ;
+- le code est formaté avec Laravel Pint ;
+- Larastan passe au niveau 5 minimum ;
+- le livrable est identifié par un tag Git (`checkpoint-1`, `checkpoint-2`, `rapport-perf`).
+
+---
+
+## Calendrier du module
+
+| Séance | Thème | Livrable |
+|---|---|---|
+| S1 | Architecture et contrat d'API | Dépôt initialisé, premiers endpoints testés |
+| S2 | Recherche, tri et filtres, documentation OpenAPI | Endpoint de liste testé et documenté |
+| S3 | Sécurité, v2 de l'API | **Checkpoint 1** (30 %) + mesure de référence k6 |
+| S4 | Cache et files de tâches | Gain du cache mesuré, billet PDF en arrière-plan |
+| S5 | Supervision et réplication | **Checkpoint 2** (25 %) |
+| S6 | Profilage | Journal de diagnostic |
+| S7 | Test de charge et optimisation | **Rapport avant/après** (25 %) |
+| S8 | Soutenance | Démo et questions individuelles (20 %) |
+
+---
+
+## Ressources
+
+- Laravel : <https://laravel.com/docs/13.x>
+- Docker Compose : <https://docs.docker.com/compose/>
+- Pest : <https://pestphp.com/docs>
 
 ## Ce que contient le dépôt
 
