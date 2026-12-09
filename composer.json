@@ -35,6 +35,11 @@
         }
     },
     "scripts": {
+        "check": [
+            "vendor/bin/pint --test",
+            "vendor/bin/phpstan analyse",
+            "vendor/bin/pest"
+        ],
         "setup": [
             "composer install",
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
@@ -69,6 +74,7 @@
         "pre-package-uninstall": [
             "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
         ]
+
     },
     "extra": {
         "laravel": {
