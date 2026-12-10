@@ -2,9 +2,11 @@
 
 namespace App\Http\Resources\V1;
 
+use App\Models\TicketCategory;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/** @mixin TicketCategory */
 class TicketCategoryResource extends JsonResource
 {
     /**
