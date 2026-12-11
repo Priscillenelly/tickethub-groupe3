@@ -53,6 +53,18 @@ it('combine plusieurs filtres', function () {
         ->assertJsonCount(1, 'data');
 });
 
+it('expose price_from à null sans catégorie de billet', function () {
+    $event = Event::factory()->published()->upcoming()->create();
+
+    $listedEvent = collect(getJson('/api/v1/events')->json('data'))
+        ->firstWhere('id', $event->id);
+
+    expect($listedEvent)
+        ->toHaveKey('price_from')
+        ->and($listedEvent['price_from'])
+        ->toBeNull();
+});
+
 it('refuse les filtres invalides', function (string $query, string $field) {
     getJson("/api/v1/events?$query")
         ->assertUnprocessable()

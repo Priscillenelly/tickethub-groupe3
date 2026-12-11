@@ -10,6 +10,12 @@ class ListPublishedEvents
 {
     public function handle(EventFilters $filters): LengthAwarePaginator
     {
+        $column = match ($filters->sortField) {
+            'price' => 'ticket_categories_min_price',
+            'title' => 'title',
+            default => 'starts_at',
+        };
+
         return Event::query()
             ->published()
             ->upcoming()
@@ -18,7 +24,9 @@ class ListPublishedEvents
             ->when($filters->startsAfter, fn ($q, $date) => $q->startsAfter($date))
             ->when($filters->startsBefore, fn ($q, $date) => $q->startsBefore($date))
             ->with('venue')
-            ->orderBy('starts_at')
+            ->withMin('ticketCategories', 'price')
+            ->orderBy($column, $filters->sortDirection)
+            ->orderBy('id')
             ->paginate($filters->perPage);
     }
 }

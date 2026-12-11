@@ -15,6 +15,7 @@ class EventResource extends JsonResource
     public function toArray(Request $request): array
     {
         return array_merge(parent::toArray($request), [
+            'price_from' => $this->whenAggregated('ticketCategories', 'price', 'min'),
             'ticket_categories' => TicketCategoryResource::collection($this->whenLoaded('ticketCategories')),
         ]);
     }
