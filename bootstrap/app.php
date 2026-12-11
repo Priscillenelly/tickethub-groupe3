@@ -1,10 +1,17 @@
 <?php
 
+use App\Http\Middleware\ForceJsonResponse;
+use App\Support\ProblemDetails;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -19,10 +26,73 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->prepend(ForceJsonResponse::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // 422 : champs fautifs dans "errors"
+        $exceptions->render(function (ValidationException $e, Request $request) {
+            if (! $request->is('api/*')) {
+                return null;
+            }
+
+            return ProblemDetails::response(
+                422,
+                'validation-error',
+                'Données invalides',
+                'Les données envoyées ne sont pas valides.',
+                $e->errors(),
+            );
+        });
+
+        // 404 (inclut les findOrFail)
+        $exceptions->render(function (NotFoundHttpException $e, Request $request) {
+            if (! $request->is('api/*')) {
+                return null;
+            }
+
+            return ProblemDetails::response(
+                404,
+                'not-found',
+                'Ressource introuvable',
+                'La ressource demandée est introuvable.',
+            );
+        });
+
+        // 405
+        $exceptions->render(function (MethodNotAllowedHttpException $e, Request $request) {
+            if (! $request->is('api/*')) {
+                return null;
+            }
+
+            return ProblemDetails::response(
+                405,
+                'method-not-allowed',
+                'Méthode non autorisée',
+                'Cette méthode HTTP n\'est pas autorisée sur cette route.',
+            );
+        });
+
+        // 500 : en dernier, message générique, jamais de trace
+        $exceptions->render(function (Throwable $e, Request $request) {
+            if (! $request->is('api/*') || $e instanceof AuthenticationException) {
+                return null;
+            }
+
+            $status = $e instanceof HttpExceptionInterface ? $e->getStatusCode() : 500;
+
+            if ($status !== 500) {
+                return null;
+            }
+
+            return ProblemDetails::response(
+                500,
+                'server-error',
+                'Erreur interne du serveur',
+                'Une erreur inattendue est survenue.',
+            );
+        });
     })->create();
