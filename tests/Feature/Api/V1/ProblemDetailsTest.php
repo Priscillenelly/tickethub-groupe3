@@ -42,6 +42,14 @@ it('renvoie une 422 avec le détail des champs fautifs', function () {
     $response->assertJsonStructure(['errors' => ['per_page']]);
 });
 
+it('garde les accents lisibles dans le corps JSON', function () {
+    $response = getJson('/api/v1/events?sort=password');
+
+    expect($response->getContent())
+        ->toContain('Données invalides')
+        ->not->toContain('\u00e9');
+});
+
 it('renvoie une 500 sans trace ni message interne quand APP_DEBUG est false', function () {
     config(['app.debug' => false]);
 
