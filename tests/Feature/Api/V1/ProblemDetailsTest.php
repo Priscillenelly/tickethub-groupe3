@@ -34,7 +34,7 @@ it('renvoie une 404 au format problem+json pour une route inconnue', function ()
 });
 
 it('renvoie une 405 au format problem+json pour une méthode non autorisée', function () {
-    expectProblem(postJson('/api/v1/events'), 405);
+    expectProblem(postJson('/api/v1/events/1'), 405);
 });
 
 it('renvoie une 422 avec le détail des champs fautifs', function () {
