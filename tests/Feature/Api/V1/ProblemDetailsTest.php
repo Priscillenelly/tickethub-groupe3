@@ -1,8 +1,10 @@
 <?php
 
 use App\Models\Event;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Route;
 
+use function Pest\Laravel\deleteJson;
 use function Pest\Laravel\getJson;
 use function Pest\Laravel\postJson;
 
@@ -40,6 +42,18 @@ it('renvoie une 422 avec le détail des champs fautifs', function () {
 
     expectProblem($response, 422);
     $response->assertJsonStructure(['errors' => ['per_page']]);
+});
+
+it('renvoie une 401 problem+json quand aucun jeton valide n\'est fourni', function () {
+    expectProblem(deleteJson('/api/v1/auth/tokens/current'), 401);
+});
+
+it('renvoie une 403 problem+json quand l\'autorisation échoue', function () {
+    Route::get('api/test-forbidden', function () {
+        throw new AuthorizationException;
+    });
+
+    expectProblem(getJson('/api/test-forbidden'), 403);
 });
 
 it('garde les accents lisibles dans le corps JSON', function () {
