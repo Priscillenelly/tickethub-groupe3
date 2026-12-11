@@ -2,7 +2,10 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use App\DataTransferObjects\EventFilters;
+use App\Enums\EventCategory;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ListEventsRequest extends FormRequest
 {
@@ -11,10 +14,26 @@ class ListEventsRequest extends FormRequest
         return true;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [
-            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+            'filter' => ['sometimes', 'array:city,category,starts_after,starts_before'],
+            'filter.city' => ['sometimes', 'string', 'max:100'],
+            'filter.category' => ['sometimes', Rule::enum(EventCategory::class)],
+            'filter.starts_after' => ['sometimes', 'date'],
+            'filter.starts_before' => ['sometimes', 'date', 'after_or_equal:filter.starts_after'],
+            'per_page' => ['sometimes', 'integer', 'between:1,100'],
         ];
+    }
+
+    public function filters(): EventFilters
+    {
+        /** @var array<string, mixed> $filter */
+        $filter = $this->validated('filter', []);
+
+        return EventFilters::fromArray($filter, $this->integer('per_page', 15));
     }
 }
