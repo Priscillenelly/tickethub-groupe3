@@ -5,7 +5,10 @@ namespace App\Models;
 use App\Enums\EventCategory;
 use App\Enums\EventStatus;
 use Database\Factories\EventFactory;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -29,6 +32,42 @@ class Event extends Model
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
         ];
+    }
+
+    #[Scope]
+    protected function published(Builder $query): void
+    {
+        $query->where('status', EventStatus::Published);
+    }
+
+    #[Scope]
+    protected function upcoming(Builder $query): void
+    {
+        $query->where('starts_at', '>', now());
+    }
+
+    #[Scope]
+    protected function inCity(Builder $query, string $city): void
+    {
+        $query->whereHas('venue', fn (Builder $venue) => $venue->where('city', $city));
+    }
+
+    #[Scope]
+    protected function inCategory(Builder $query, string $category): void
+    {
+        $query->where('category', $category);
+    }
+
+    #[Scope]
+    protected function startsAfter(Builder $query, DateTimeInterface $date): void
+    {
+        $query->where('starts_at', '>=', $date);
+    }
+
+    #[Scope]
+    protected function startsBefore(Builder $query, DateTimeInterface $date): void
+    {
+        $query->where('starts_at', '<=', $date);
     }
 
     public function organizer(): BelongsTo

@@ -2,18 +2,23 @@
 
 namespace App\Actions;
 
+use App\DataTransferObjects\EventFilters;
 use App\Models\Event;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class ListPublishedEvents
 {
-    public function handle(int $perPage = 15): LengthAwarePaginator
+    public function handle(EventFilters $filters): LengthAwarePaginator
     {
         return Event::query()
-            ->with('venue:id,name,city')
-            ->where('status', 'published')
-            ->where('starts_at', '>', now())
+            ->published()
+            ->upcoming()
+            ->when($filters->city, fn ($q, $city) => $q->inCity($city))
+            ->when($filters->category, fn ($q, $category) => $q->inCategory($category))
+            ->when($filters->startsAfter, fn ($q, $date) => $q->startsAfter($date))
+            ->when($filters->startsBefore, fn ($q, $date) => $q->startsBefore($date))
+            ->with('venue')
             ->orderBy('starts_at')
-            ->paginate($perPage);
+            ->paginate($filters->perPage);
     }
 }
