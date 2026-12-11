@@ -16,6 +16,43 @@ it('filtre par ville', function () {
         ->assertJsonCount(2, 'data');
 });
 
+it('filtre par catégorie', function () {
+    Event::factory()->published()->upcoming()->count(2)->create(['category' => 'concert']);
+    Event::factory()->published()->upcoming()->create(['category' => 'sport']);
+
+    getJson('/api/v1/events?filter[category]=concert')
+        ->assertOk()
+        ->assertJsonCount(2, 'data');
+});
+
+it('filtre par plage de dates', function () {
+    Event::factory()->published()->create(['starts_at' => now()->addDays(5)]);
+    Event::factory()->published()->create(['starts_at' => now()->addDays(40)]);
+
+    $after = now()->addDays(1)->toDateString();
+    $before = now()->addDays(10)->toDateString();
+
+    getJson("/api/v1/events?filter[starts_after]=$after&filter[starts_before]=$before")
+        ->assertOk()
+        ->assertJsonCount(1, 'data');
+});
+
+it('combine plusieurs filtres', function () {
+    $abidjan = Venue::factory()->create(['city' => 'Abidjan']);
+    Event::factory()->published()->for($abidjan)->create([
+        'category' => 'concert',
+        'starts_at' => now()->addDays(5),
+    ]);
+    Event::factory()->published()->for($abidjan)->create([
+        'category' => 'sport',
+        'starts_at' => now()->addDays(5),
+    ]);
+
+    getJson('/api/v1/events?filter[city]=Abidjan&filter[category]=concert')
+        ->assertOk()
+        ->assertJsonCount(1, 'data');
+});
+
 it('refuse les filtres invalides', function (string $query, string $field) {
     getJson("/api/v1/events?$query")
         ->assertUnprocessable()

@@ -14,6 +14,9 @@ class ListEventsRequest extends FormRequest
         return true;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [
@@ -28,9 +31,9 @@ class ListEventsRequest extends FormRequest
 
     public function filters(): EventFilters
     {
-        return EventFilters::fromArray(
-            $this->validated('filter', []),
-            $this->integer('per_page', 15),
-        );
+        /** @var array<string, mixed> $filter */
+        $filter = $this->validated('filter', []);
+
+        return EventFilters::fromArray($filter, $this->integer('per_page', 15));
     }
 }
