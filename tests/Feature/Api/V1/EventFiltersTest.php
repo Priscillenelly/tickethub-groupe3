@@ -73,4 +73,6 @@ it('refuse les filtres invalides', function (string $query, string $field) {
     'clé inconnue' => ['filter[organizer_id]=1', 'filter'],
     'catégorie hors enum' => ['filter[category]=cinema', 'filter.category'],
     'date invalide' => ['filter[starts_after]=pas-une-date', 'filter.starts_after'],
+    'recherche trop courte' => ['q=ja', 'q'],
+    'recherche trop longue' => ['q='.str_repeat('a', 101), 'q'],
 ]);

@@ -63,5 +63,5 @@ it('expose le prix minimal dans price_from', function () {
 
     getJson('/api/v1/events')
         ->assertOk()
-        ->assertJsonPath('data.0.price_from', '2500.00');
+        ->assertJsonPath('data.0.price_from', 2500);
 });
