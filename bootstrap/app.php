@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\ForceJsonResponse;
 use App\Support\ProblemDetails;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -9,6 +10,8 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\Exceptions\MissingAbilityException;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -29,6 +32,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend(ForceJsonResponse::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $isApi = fn (Request $request): bool => $request->is('api/*');
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
@@ -74,6 +79,18 @@ return Application::configure(basePath: dirname(__DIR__))
                 'Méthode non autorisée',
                 'Cette méthode HTTP n\'est pas autorisée sur cette route.',
             );
+        });
+
+        $exceptions->render(function (AuthenticationException $e, Request $request) use ($isApi) {
+            return $isApi($request)
+                ? ProblemDetails::response(401, 'unauthenticated', 'Non authentifié', 'Un jeton valide est requis.')
+                : null;
+        });
+
+        $exceptions->render(function (AuthorizationException|AccessDeniedHttpException|MissingAbilityException $e, Request $request) use ($isApi) {
+            return $isApi($request)
+                ? ProblemDetails::response(403, 'forbidden', 'Accès refusé', 'Vous n\'avez pas le droit d\'effectuer cette action.')
+                : null;
         });
 
         // 500 : en dernier, message générique, jamais de trace
