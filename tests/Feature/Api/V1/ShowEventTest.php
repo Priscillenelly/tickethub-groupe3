@@ -15,7 +15,8 @@ it('affiche le détail d\'un événement publié avec ses catégories', function
         ->assertOk()
         ->assertJsonPath('data.id', $event->id)
         ->assertJsonPath('data.ticket_categories.0.name', $category->name)
-        ->assertJsonPath('data.ticket_categories.0.remaining', 7);
+        ->assertJsonPath('data.ticket_categories.0.remaining', 7)
+        ->assertJsonMissingPath('data.price_from');
 });
 
 it('renvoie une 404 pour un événement en brouillon', function () {

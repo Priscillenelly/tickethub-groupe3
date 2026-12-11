@@ -12,14 +12,18 @@ final readonly class EventFilters
         public ?EventCategory $category = null,
         public ?CarbonImmutable $startsAfter = null,
         public ?CarbonImmutable $startsBefore = null,
+        public string $sortField = 'starts_at',
+        public string $sortDirection = 'asc',
         public int $perPage = 15,
     ) {}
 
     /**
      * @param  array<string, mixed>  $filter
      */
-    public static function fromArray(array $filter, int $perPage = 15): self
+    public static function fromArray(array $filter, int $perPage = 15, ?string $sort = null): self
     {
+        $sort ??= 'starts_at';
+
         return new self(
             city: $filter['city'] ?? null,
             category: isset($filter['category']) ? EventCategory::from($filter['category']) : null,
@@ -29,6 +33,8 @@ final readonly class EventFilters
             startsBefore: isset($filter['starts_before'])
                 ? CarbonImmutable::parse($filter['starts_before'])->endOfDay()
                 : null,
+            sortField: ltrim($sort, '-'),
+            sortDirection: str_starts_with($sort, '-') ? 'desc' : 'asc',
             perPage: $perPage,
         );
     }
