@@ -26,6 +26,6 @@ class ProblemDetails
 
         return response()->json($body, $status, [
             'Content-Type' => 'application/problem+json',
-        ]);
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
 }
