@@ -70,6 +70,26 @@ class Event extends Model
         $query->where('starts_at', '<=', $date);
     }
 
+    #[Scope]
+    protected function withTicketCategory(Builder $query, ?int $priceMax = null, bool $available = false): void
+    {
+        if ($priceMax === null && ! $available) {
+            return;
+        }
+
+        $query->whereHas('ticketCategories', function (Builder $category) use ($priceMax, $available) {
+            if ($priceMax !== null) {
+                $category->where('price', '<=', $priceMax);
+            }
+
+            if ($available) {
+                $category->whereRaw(
+                    'ticket_categories.quota > (select count(*) from tickets where tickets.ticket_category_id = ticket_categories.id)'
+                );
+            }
+        });
+    }
+
     public function organizer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'organizer_id');

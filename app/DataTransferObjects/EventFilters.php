@@ -12,6 +12,8 @@ final readonly class EventFilters
         public ?EventCategory $category = null,
         public ?CarbonImmutable $startsAfter = null,
         public ?CarbonImmutable $startsBefore = null,
+        public ?int $priceMax = null,
+        public bool $available = false,
         public string $sortField = 'starts_at',
         public string $sortDirection = 'asc',
         public ?string $search = null,
@@ -34,6 +36,10 @@ final readonly class EventFilters
             startsBefore: isset($filter['starts_before'])
                 ? CarbonImmutable::parse($filter['starts_before'])->endOfDay()
                 : null,
+            priceMax: isset($filter['price_max']) ? (int) $filter['price_max'] : null,
+            available: isset($filter['available'])
+                ? filter_var($filter['available'], FILTER_VALIDATE_BOOLEAN)
+                : false,
             sortField: ltrim($sort, '-'),
             sortDirection: str_starts_with($sort, '-') ? 'desc' : 'asc',
             search: $search,

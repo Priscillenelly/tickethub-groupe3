@@ -23,6 +23,7 @@ class ListPublishedEvents
             ->when($filters->category, fn ($q, $category) => $q->inCategory($category->value))
             ->when($filters->startsAfter, fn ($q, $date) => $q->startsAfter($date))
             ->when($filters->startsBefore, fn ($q, $date) => $q->startsBefore($date))
+            ->withTicketCategory($filters->priceMax, $filters->available)
             ->when($filters->search, fn ($q, $search) => $q->whereFullText(['title', 'description'], $search))
             ->with('venue')
             ->withMin('ticketCategories', 'price')
