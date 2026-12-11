@@ -27,6 +27,7 @@ class ListEventsRequest extends FormRequest
             'filter.starts_before' => ['sometimes', 'date', 'after_or_equal:filter.starts_after'],
             'per_page' => ['sometimes', 'integer', 'between:1,100'],
             'sort' => ['sometimes', 'string', Rule::in(['starts_at', '-starts_at', 'title', '-title', 'price', '-price'])],
+            'q' => ['sometimes', 'string', 'min:3', 'max:100'],
         ];
     }
 
@@ -36,7 +37,9 @@ class ListEventsRequest extends FormRequest
         $filter = $this->validated('filter', []);
         /** @var string|null $sort */
         $sort = $this->validated('sort');
+        /** @var string|null $search */
+        $search = $this->validated('q');
 
-        return EventFilters::fromArray($filter, $this->integer('per_page', 15), $sort);
+        return EventFilters::fromArray($filter, $this->integer('per_page', 15), $sort, $search);
     }
 }
