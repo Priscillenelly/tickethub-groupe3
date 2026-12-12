@@ -12,6 +12,7 @@ class ProblemDetails
         string $title,
         string $detail,
         ?array $errors = null,
+        array $headers = [],
     ): JsonResponse {
         $body = [
             'type' => "https://api.tickethub.test/errors/{$slug}",
@@ -24,8 +25,8 @@ class ProblemDetails
             $body['errors'] = $errors;
         }
 
-        return response()->json($body, $status, [
+        return response()->json($body, $status, array_merge($headers, [
             'Content-Type' => 'application/problem+json',
-        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        ]), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
 }
