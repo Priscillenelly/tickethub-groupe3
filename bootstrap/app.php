@@ -84,6 +84,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 'method-not-allowed',
                 'Méthode non autorisée',
                 'Cette méthode HTTP n\'est pas autorisée sur cette route.',
+                headers: $e->getHeaders(),
             );
         });
 
