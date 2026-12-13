@@ -6,38 +6,40 @@ Vous construisez, en équipe, l'API back-end d'une plateforme de billetterie d'�
 
 ## Démarrage
 
-## Démarrage
-
 Prérequis : Docker Desktop (WSL2 sous Windows), Git.
 
-    git clone <url-du-depot-de-l-equipe> billetterie && cd billetterie
-    cp .env.example .env
-    docker compose up -d
-    docker compose exec app composer install
-    docker compose exec app php artisan key:generate
-    docker compose exec app php artisan migrate --seed
+```bash
+git clone <url-du-depot-de-l-equipe> billetterie && cd billetterie
+cp .env.example .env
+docker compose up -d
+docker compose exec app composer install
+docker compose exec app php artisan key:generate
+docker compose exec app php artisan migrate --seed
+```
 
 Vérification : http://localhost:8000/up doit répondre 200.
+
 Tests : `docker compose exec app php artisan test`
+
 ## Ce que contient le dépôt
 
-| Élément          | Détail                                                                           |
-| ---------------- | -------------------------------------------------------------------------------- |
-| Framework        | Laravel 13, PHP 8.4                                                              |
-| Environnement    | Docker Compose : `app` (PHP-FPM + Nginx), `mysql` (8.4), `redis` (7), `mailpit`  |
-| Authentification | Laravel Sanctum installé (utilisé à partir de la séance 3)                       |
-| Tests            | Pest, sur une base MySQL dédiée `billetterie_testing`                            |
-| Qualité          | Laravel Pint (preset `laravel`), Larastan niveau 5 (`phpstan.neon`)              |
-| Routes           | Toutes les routes d'API sont sous `/api/v1`, à déclarer dans `routes/api_v1.php` |
+| Élément | Détail |
+|---|---|
+| Framework | Laravel 13, PHP 8.4 |
+| Environnement | Docker Compose : `app` (PHP-FPM + Nginx), `mysql` (8.4), `redis` (7), `mailpit` |
+| Authentification | Laravel Sanctum installé (utilisé à partir de la séance 3) |
+| Tests | Pest, sur une base MySQL dédiée `billetterie_testing` |
+| Qualité | Laravel Pint (preset `laravel`), Larastan niveau 5 (`phpstan.neon`) |
+| Routes | Toutes les routes d'API sont sous `/api/v1`, à déclarer dans `routes/api_v1.php` |
 
 ### Adresses utiles
 
-| Service                    | Adresse                                                                                |
-| -------------------------- | -------------------------------------------------------------------------------------- |
-| API                        | http://localhost:8000 (santé : `/up`)                                                  |
-| Mailpit (e-mails envoyés)  | http://localhost:8025                                                                  |
+| Service | Adresse |
+|---|---|
+| API | http://localhost:8000 (santé : `/up`) |
+| Mailpit (e-mails envoyés) | http://localhost:8025 |
 | MySQL depuis votre machine | `127.0.0.1:3307`, base `billetterie`, utilisateur `billetterie`, mot de passe `secret` |
-| Redis depuis votre machine | `127.0.0.1:6380`                                                                       |
+| Redis depuis votre machine | `127.0.0.1:6380` |
 
 Un port est déjà pris sur votre machine ? Changez `APP_PORT`, `FORWARD_DB_PORT`… dans `.env`.
 
@@ -45,21 +47,21 @@ Un port est déjà pris sur votre machine ? Changez `APP_PORT`, `FORWARD_DB_PORT
 
 ## Modèle de données
 
-```
+```text
 users ──< events >── venues
   │         │
   │         └──< ticket_categories ──< tickets >── orders >── users
   └──< orders
 ```
 
-| Table               | Contenu                                                                             | Points d'attention                                    |
-| ------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| `users`             | Utilisateurs, avec un `role` : `customer`, `organizer`, `admin`                     | Enum `App\Enums\UserRole`                             |
-| `venues`            | Lieux : nom, ville, capacité                                                        |                                                       |
-| `events`            | Événements : `title`, `category`, `status`, `starts_at`, `organizer_id`, `venue_id` | `status` : `draft`, `published`, `cancelled`          |
-| `ticket_categories` | Catégories de billets d'un événement : `name`, `price`, `currency` (XOF), `quota`   | Places restantes = `quota` − nombre de billets émis   |
-| `orders`            | Commandes d'un client pour un événement : `status`, `total`, `paid_at`              | `status` : `pending`, `paid`, `cancelled`, `refunded` |
-| `tickets`           | Billets émis : `code` (UUID encodé dans le QR), `holder_name`, `scanned_at`         |                                                       |
+| Table | Contenu | Points d'attention |
+|---|---|---|
+| `users` | Utilisateurs, avec un `role` : `customer`, `organizer`, `admin` | Enum `App\Enums\UserRole` |
+| `venues` | Lieux : nom, ville, capacité | |
+| `events` | Événements : `title`, `category`, `status`, `starts_at`, `organizer_id`, `venue_id` | `status` : `draft`, `published`, `cancelled` |
+| `ticket_categories` | Catégories de billets d'un événement : `name`, `price`, `currency` (XOF), `quota` | Places restantes = `quota` − nombre de billets émis |
+| `orders` | Commandes d'un client pour un événement : `status`, `total`, `paid_at` | `status` : `pending`, `paid`, `cancelled`, `refunded` |
+| `tickets` | Billets émis : `code` (UUID encodé dans le QR), `holder_name`, `scanned_at` | |
 
 Les relations Eloquent sont déclarées dans `app/Models` (par exemple `Event::venue()`, `Event::ticketCategories()`, `Event::tickets()`, `TicketCategory::tickets()`).
 
@@ -69,20 +71,20 @@ Les relations Eloquent sont déclarées dans `app/Models` (par exemple `Event::v
 
 Mot de passe commun : `password`.
 
-| Rôle           | E-mail                        |
-| -------------- | ----------------------------- |
-| Administrateur | `admin@tickethub.test`        |
-| Organisateur   | `organisateur@tickethub.test` |
-| Client         | `client@tickethub.test`       |
+| Rôle | E-mail |
+|---|---|
+| Administrateur | `admin@tickethub.test` |
+| Organisateur | `organisateur@tickethub.test` |
+| Client | `client@tickethub.test` |
 
 ### Volume du jeu de données
 
 La variable `SEED_SCALE` du fichier `.env` choisit le volume généré par `php artisan migrate --seed` :
 
-| Valeur               | Volume                                                     | Durée indicative              |
-| -------------------- | ---------------------------------------------------------- | ----------------------------- |
-| `small` (par défaut) | ~500 utilisateurs, 200 événements, ~5 000 billets          | quelques secondes             |
-| `full`               | ~200 000 utilisateurs, 20 000 événements, ~500 000 billets | 20 s à 2 min selon la machine |
+| Valeur | Volume | Durée indicative |
+|---|---|---|
+| `small` (par défaut) | ~500 utilisateurs, 200 événements, ~5 000 billets | quelques secondes |
+| `full` | ~200 000 utilisateurs, 20 000 événements, ~500 000 billets | 20 s à 2 min selon la machine |
 
 Travaillez au quotidien en `small`. Passez en `full` pour les mesures de performance :
 
@@ -111,10 +113,10 @@ Ticket::factory()->scanned()->create();
 Toutes les commandes PHP s'exécutent **dans le conteneur** `app` :
 
 ```bash
-docker compose exec app php artisan test           # tests Pest
-docker compose exec app ./vendor/bin/pint           # formatage du code
-docker compose exec app ./vendor/bin/phpstan analyse --memory-limit=1G   # analyse statique
-docker compose exec app php artisan tinker          # console interactive
+docker compose exec app php artisan test
+docker compose exec app ./vendor/bin/pint
+docker compose exec app ./vendor/bin/phpstan analyse --memory-limit=1G
+docker compose exec app php artisan tinker
 docker compose exec app php artisan route:list --path=api
 ```
 
@@ -126,9 +128,19 @@ Le fichier `docker-compose.replication.yml` ajoute un réplica MySQL (`mysql-rep
 
 Chaque endpoint suit le même découpage (voir l'énoncé de la séance 1) :
 
-| Couche       | Rôle                                     | Emplacement                 |
-| ------------ | ---------------------------------------- | --------------------------- |
-| Route        | URL versionnée vers un contrôleur        | `routes/api_v1.php`         |
+| Couche | Rôle | Emplacement |
+|---|---|---|
+| Route | URL versionnée vers un contrôleur | `routes/api_v1.php` |
 | Form Request | Validation de l'entrée (422 si invalide) | `app/Http/Requests/Api/V1/` |
-| Action       | Logique métier, indépendante de HTTP     | `app/Actions/`              |
-| API Resource | Format de la réponse JSON : le contrat   | `app/Http/Resources/V1/`    |
+| Action | Logique métier, indépendante de HTTP | `app/Actions/` |
+| API Resource | Format de la réponse JSON : le contrat | `app/Http/Resources/V1/` |
+
+## Documentation de l'API
+
+La documentation interactive de l'API est disponible à l'adresse :
+
+http://localhost:8000/docs/api
+
+La spécification OpenAPI au format JSON est disponible à l'adresse :
+
+http://localhost:8000/docs/api.json
