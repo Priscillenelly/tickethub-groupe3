@@ -25,9 +25,15 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         then: function () {
+            // API v1
             Route::middleware('api')
                 ->prefix('api/v1')
                 ->group(base_path('routes/api_v1.php'));
+
+            // API v2
+            Route::middleware(['api', 'throttle:api'])
+                ->prefix('api/v2')
+                ->group(base_path('routes/api_v2.php'));
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
