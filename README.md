@@ -18,6 +18,7 @@ docker compose exec app php artisan migrate --seed
 ```
 
 Vérification : http://localhost:8000/up doit répondre 200.
+`docker compose up -d` démarre aussi le worker Redis (`queue`). Après une modification d'un job, redémarrez-le avec `docker compose restart queue`.
 
 Tests : `docker compose exec app php artisan test`
 
@@ -26,7 +27,7 @@ Tests : `docker compose exec app php artisan test`
 | Élément | Détail |
 |---|---|
 | Framework | Laravel 13, PHP 8.4 |
-| Environnement | Docker Compose : `app` (PHP-FPM + Nginx), `mysql` (8.4), `redis` (7), `mailpit` |
+| Environnement | Docker Compose : `app` (PHP-FPM + Nginx), `queue` (worker Redis), `mysql` (8.4), `redis` (7), `mailpit` |
 | Authentification | Laravel Sanctum installé (utilisé à partir de la séance 3) |
 | Tests | Pest, sur une base MySQL dédiée `billetterie_testing` |
 | Qualité | Laravel Pint (preset `laravel`), Larastan niveau 5 (`phpstan.neon`) |
