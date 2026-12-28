@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\NotEnoughSeatsException;
 use App\Http\Middleware\ForceJsonResponse;
 use App\Support\ProblemDetails;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -45,6 +46,20 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $isApi = fn (Request $request): bool => $request->is('api/*');
+
+        $exceptions->render(function (NotEnoughSeatsException $e, Request $request) use ($isApi) {
+            if (! $isApi($request)) {
+                return null;
+            }
+
+            return response()->json([
+                'type' => 'https://api.tickethub.test/errors/not-enough-seats',
+                'title' => 'Places insuffisantes',
+                'status' => 409,
+                'detail' => 'Il ne reste pas assez de places dans cette catégorie.',
+                'remaining' => $e->remaining,
+            ], 409, ['Content-Type' => 'application/problem+json'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        });
 
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),

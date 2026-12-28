@@ -135,6 +135,10 @@ Chaque endpoint suit le même découpage (voir l'énoncé de la séance 1) :
 | Action | Logique métier, indépendante de HTTP | `app/Actions/` |
 | API Resource | Format de la réponse JSON : le contrat | `app/Http/Resources/V1/` |
 
+### Achat de billets
+
+`POST /api/v1/orders` requiert un jeton valide et un JSON contenant `ticket_category_id`, `quantity` et une liste `holders` de noms (un par billet). La commande est créée uniquement si la catégorie appartient à un événement publié et à venir et si son quota suffit ; les demandes qui dépassent les places restantes reçoivent une réponse `409` avec le nombre restant.
+
 ## Documentation de l'API
 
 La documentation interactive de l'API est disponible à l'adresse :
