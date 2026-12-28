@@ -12,6 +12,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * Catégorie de billets d'un événement (Standard, VIP…).
  * Places restantes = quota - nombre de billets émis.
+ *
+ * @property int $id
+ * @property int $event_id
+ * @property string $price
+ * @property string $currency
+ * @property int $quota
  */
 #[Fillable(['event_id', 'name', 'price', 'currency', 'quota'])]
 class TicketCategory extends Model
@@ -30,11 +36,13 @@ class TicketCategory extends Model
         ];
     }
 
+    /** @return BelongsTo<Event, $this> */
     public function event(): BelongsTo
     {
         return $this->belongsTo(Event::class);
     }
 
+    /** @return HasMany<Ticket, $this> */
     public function tickets(): HasMany
     {
         return $this->hasMany(Ticket::class);
