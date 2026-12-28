@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\EventStatus;
+use App\Enums\UserRole;
 use App\Models\Event;
 use App\Models\Order;
 use App\Models\Ticket;
@@ -44,6 +45,32 @@ it('refuse une commande non authentifiée', function () {
         'quantity' => 1,
         'holders' => ['Client'],
     ])->assertUnauthorized();
+});
+
+it('réserve les achats aux clients', function () {
+    $category = TicketCategory::factory()->create();
+    $organizer = User::factory()->organizer()->create();
+    $organizerToken = $organizer->createToken('test')->plainTextToken;
+
+    postJson('/api/v1/orders', [
+        'ticket_category_id' => $category->id,
+        'quantity' => 1,
+        'holders' => ['Client'],
+    ], ['Authorization' => "Bearer {$organizerToken}"])->assertForbidden();
+});
+
+it('limite la quantité à six billets', function () {
+    $category = TicketCategory::factory()->create();
+    $customer = User::factory()->create(['role' => UserRole::Customer]);
+    $customerToken = $customer->createToken('test')->plainTextToken;
+
+    postJson('/api/v1/orders', [
+        'ticket_category_id' => $category->id,
+        'quantity' => 7,
+        'holders' => ['Un', 'Deux', 'Trois', 'Quatre', 'Cinq', 'Six', 'Sept'],
+    ], ['Authorization' => "Bearer {$customerToken}"])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('quantity');
 });
 
 it('refuse la survente sans créer une commande partielle', function () {

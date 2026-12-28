@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use App\Enums\UserRole;
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
@@ -9,7 +11,9 @@ class StoreOrderRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        $user = $this->user();
+
+        return $user instanceof User && $user->hasRole(UserRole::Customer);
     }
 
     /**
@@ -19,8 +23,8 @@ class StoreOrderRequest extends FormRequest
     {
         return [
             'ticket_category_id' => ['required', 'integer', 'exists:ticket_categories,id'],
-            'quantity' => ['required', 'integer', 'min:1'],
-            'holders' => ['required', 'array', 'min:1'],
+            'quantity' => ['required', 'integer', 'min:1', 'max:6'],
+            'holders' => ['required', 'array', 'list', 'min:1'],
             'holders.*' => ['required', 'string', 'max:255'],
         ];
     }
